@@ -1,0 +1,6 @@
+# Local QA captures, synthesized WAV intermediates, and raw work scratch
+qa/
+work/
+node_modules/
+.DS_Store
+*.log

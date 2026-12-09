@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ESCAPEMENT - Midnight Study of a Watchmaker's Bench</title>
+  <meta name="description" content="Interactive WebGL2 2.5D relighting study set in an abandoned watchmaker's workshop at night.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314161c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23d8b87a' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23d8b87a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="stage" class="stage" aria-label="Interactive watchmaker workshop canvas">
+    <canvas id="gl-canvas" class="gl-canvas" aria-hidden="true"></canvas>
+
+    <!-- Styled fallback when WebGL2 is unavailable -->
+    <section id="webgl-fallback" class="webgl-fallback" hidden aria-live="polite">
+      <img id="fallback-plate" class="fallback-plate" alt="Abandoned watchmaker workshop at night" hidden>
+      <div class="fallback-card">
+        <h1 class="fallback-title">ESCAPEMENT</h1>
+        <p class="fallback-copy">
+          This piece renders real-time 2.5D ray-marched lighting with WebGL2.
+          Enable hardware acceleration or open in a WebGL2-capable browser to explore the workshop light.
+        </p>
+      </div>
+    </section>
+
+    <!-- Opening arrival title placed inside the verified calm dark pocket -->
+    <header id="opening-title" class="opening-title" aria-label="Title">
+      <div class="opening-title-inner">
+        <h1 class="hero-title" data-qa-label="Opening title: ESCAPEMENT">ESCAPEMENT</h1>
+        <p class="hero-subtitle" data-qa-label="Opening subtitle">Midnight study of a watchmaker's bench</p>
+      </div>
+    </header>
+
+    <!-- Minimal boot veil, hidden immediately in ?screenshot=1 and ?capture=1 -->
+    <div id="stage-loader" class="stage-loader" aria-hidden="true">
+      <span class="loader-wordmark">ESCAPEMENT</span>
+    </div>
+
+    <!-- Discreet corner trigger to summon the auto-hiding dock -->
+    <button
+      id="dock-reveal-btn"
+      class="dock-reveal-btn"
+      type="button"
+      aria-controls="control-dock"
+      aria-expanded="false"
+      aria-label="Toggle lighting controls (H)"
+      data-qa-label="Controls toggle button"
+    >
+      Light
+    </button>
+
+    <!-- Auto-hiding bottom-center control dock -->
+    <aside
+      id="control-dock"
+      class="control-dock"
+      role="region"
+      aria-label="Workshop lighting controls"
+      data-open="false"
+    >
+      <div class="dock-row dock-modes" role="group" aria-label="Light type">
+        <button type="button" class="mode-btn" data-mode="spot" aria-pressed="true" data-qa-label="Mode: Spot">Spot</button>
+        <button type="button" class="mode-btn" data-mode="point" aria-pressed="false" data-qa-label="Mode: Point">Point</button>
+        <button type="button" class="mode-btn" data-mode="neon" aria-pressed="false" data-qa-label="Mode: Neon">Neon</button>
+        <button type="button" class="mode-btn" data-mode="lightning" aria-pressed="false" data-qa-label="Mode: Storm">Storm</button>
+      </div>
+
+      <div class="dock-divider" aria-hidden="true"></div>
+
+      <div class="dock-row dock-sliders">
+        <div class="slider-control">
+          <label class="control-label" for="temp-slider" data-qa-label="Label: Warmth">Warmth</label>
+          <input
+            id="temp-slider"
+            class="dock-slider temp-slider"
+            type="range"
+            min="1800"
+            max="7500"
+            step="50"
+            value="2900"
+            aria-label="Color temperature in Kelvin"
+          >
+          <output id="temp-readout" class="control-value" for="temp-slider" data-qa-label="Kelvin readout">2900K</output>
+        </div>
+
+        <div class="slider-control">
+          <label class="control-label" for="intensity-slider" data-qa-label="Label: Beam">Beam</label>
+          <input
+            id="intensity-slider"
+            class="dock-slider"
+            type="range"
+            min="0.45"
+            max="1.65"
+            step="0.01"
+            value="1.06"
+            aria-label="Light intensity and radius"
+          >
+        </div>
+      </div>
+
+      <div class="dock-divider" aria-hidden="true"></div>
+
+      <div class="dock-row dock-toggles" role="group" aria-label="Motion options">
+        <button
+          id="cinema-btn"
+          type="button"
+          class="toggle-btn"
+          aria-pressed="false"
+          aria-label="Toggle cinema light sweep (Space)"
+          data-qa-label="Toggle: Cinema"
+        >
+          Cinema
+        </button>
+        <button
+          id="drift-btn"
+          type="button"
+          class="toggle-btn"
+          aria-pressed="false"
+          aria-label="Toggle subtle depth drift parallax"
+          data-qa-label="Toggle: Depth Drift"
+        >
+          Depth Drift
+        </button>
+      </div>
+    </aside>
+
+    <!-- Subtle virtual demo cursor active exclusively in ?capture=1 recordings -->
+    <div id="demo-cursor" class="demo-cursor" aria-hidden="true" hidden>
+      <div class="demo-cursor-pulse"></div>
+      <div class="demo-cursor-reticle">
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true">
+          <circle cx="14" cy="14" r="8.2" stroke="#f2d59a" stroke-width="1.35" stroke-opacity="0.82"/>
+          <circle cx="14" cy="14" r="1.9" fill="#f3eee4" fill-opacity="0.90"/>
+        </svg>
+      </div>
+      <div class="demo-cursor-pointer">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+          <path d="M4.5 2.5L4.5 18.8L8.9 14.7L12.1 21.1L14.6 19.8L11.4 13.5L17.4 13.5L4.5 2.5Z" fill="#f3eee4" stroke="#14161c" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "title": "ESCAPEMENT",
+  "width": 1920,
+  "height": 1080,
+  "aspect": 1.7777777777777777,
+  "normalConvention": "opengl_y_up",
+  "zRanges": {
+    "scene": [0.04, 0.56],
+    "mid": [0.56, 0.80],
+    "near": [0.80, 0.98]
+  },
+  "layers": {
+    "scene": {
+      "albedo": "./assets/layers/scene-albedo.webp",
+      "depth": "./assets/layers/scene-depth.png",
+      "normal": "./assets/layers/scene-normal.png",
+      "material": "./assets/layers/scene-material.png",
+      "dimensions": [1920, 1080],
+      "zRange": [0.04, 0.56]
+    },
+    "mid": {
+      "albedo": "./assets/layers/mid-albedo.webp",
+      "depth": "./assets/layers/mid-depth.png",
+      "normal": "./assets/layers/mid-normal.png",
+      "dimensions": [1920, 1080],
+      "zRange": [0.56, 0.80]
+    },
+    "near": {
+      "albedo": "./assets/layers/near-albedo.webp",
+      "depth": "./assets/layers/near-depth.png",
+      "normal": "./assets/layers/near-normal.png",
+      "dimensions": [1920, 1080],
+      "zRange": [0.80, 0.98]
+    }
+  },
+  "titlePocket": {
+    "x0": 0.37,
+    "y0": 0.03,
+    "x1": 0.73,
+    "y1": 0.185
+  },
+  "landmarks": {
+    "window": [0.056, 0.34],
+    "hangingClocks": [0.372, 0.275],
+    "workbenchGears": [0.455, 0.835],
+    "skeletonClock": [0.918, 0.675],
+    "glassJars": [0.596, 0.745],
+    "globe": [0.686, 0.685],
+    "nearPendulum": [0.168, 0.285]
+  },
+  "tuning": {
+    "depthScale": 0.84,
+    "normalStrength": 1.0,
+    "normalYSign": 1.0,
+    "shadowStrength": 0.94,
+    "ambientLift": 1.0
+  }
+}
